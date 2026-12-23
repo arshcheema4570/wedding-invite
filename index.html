@@ -111,9 +111,10 @@
     background:linear-gradient(180deg,#f3d3ce,#eec4bd)}
   .curtain-inner{position:absolute; inset:0; display:grid; place-content:center; gap:2px; padding:20px;
     background:radial-gradient(420px 240px at 50% 40%, #fffdf8, #fbeee6);
-    opacity:.55; transform:translateY(14px) scale(.97); will-change:transform,opacity;
-    transition:opacity 1.35s cubic-bezier(.22,.9,.32,1), transform 1.35s cubic-bezier(.22,.9,.32,1)}
-  .tassel-stage.revealed .curtain-inner{opacity:1; transform:none}
+    opacity:0; transform:translate3d(0,16px,0) scale(.965); will-change:transform,opacity;
+    transition:opacity 1.5s cubic-bezier(.22,1,.36,1) .45s,
+      transform 1.5s cubic-bezier(.22,1,.36,1) .45s}
+  .tassel-stage.revealed .curtain-inner{opacity:1; transform:translate3d(0,0,0) scale(1)}
   .curtain-inner .big{font-family:"Cormorant Garamond",serif; font-size:clamp(2.4rem,9vw,3.4rem);
     color:var(--rose-dark); line-height:1.05; margin:0}
   .curtain-inner .sub{letter-spacing:.3em; text-transform:uppercase; font-size:.75rem; color:var(--gold); margin:6px 0 0}
@@ -121,17 +122,26 @@
     background:
       repeating-linear-gradient(90deg, rgba(184,134,47,.10) 0 2px, transparent 2px 26px),
       linear-gradient(180deg,#f8e2dd,#f0cbc4);
-    box-shadow:0 18px 30px rgba(143,74,86,.22); will-change:transform;
-    transition:transform 1.35s cubic-bezier(.22,.9,.32,1)}
-  .veil>div{will-change:opacity}
+    box-shadow:0 10px 24px rgba(143,74,86,.18); will-change:transform; cursor:pointer;
+    transition:transform 1.9s cubic-bezier(.22,1,.36,1)}
+  .veil>div{will-change:opacity; transition:opacity .45s ease}
   .veil p{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:1.5rem; color:var(--rose-dark); margin:0}
   .veil small{letter-spacing:.26em; text-transform:uppercase; font-size:.68rem; color:var(--ink-soft)}
-  .tassel-stage.revealed .veil{transform:translateY(-102%)}
-  #tassel{position:absolute; z-index:5; left:50%; top:0; transform:translateX(-50%);
-    width:64px; height:190px; background:none; border:0; padding:0; touch-action:none; cursor:grab;
-    will-change:transform,opacity}
-  #tassel:active{cursor:grabbing}
+  .tassel-stage.revealed .veil{transform:translate3d(0,-101%,0); cursor:default}
+  .tassel-stage.revealed .veil>div{opacity:0}
+  #tassel{position:absolute; z-index:5; left:50%; top:0;
+    transform:translate3d(-50%,0,0);
+    width:64px; height:190px; background:none; border:0; padding:0; touch-action:pan-y; cursor:pointer;
+    will-change:transform,opacity;
+    transition:transform 1.9s cubic-bezier(.22,1,.36,1), opacity .7s ease 1s}
+  /* spare cord above the button, clipped by the curtain until the
+     tassel dips — keeps the cord joined to the top edge as it descends */
+  #tassel::before{content:""; position:absolute; left:50%; top:-90px; width:3px; height:90px;
+    transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,var(--gold) 0 6px,#e3c37e 6px 12px)}
   #tassel span{display:block}
+  .tassel-inner{animation:tasselBob 2.8s ease-in-out infinite alternate}
+  @keyframes tasselBob{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,6px,0)}}
   .tassel-cord{width:3px; height:96px; margin:0 auto;
     background:repeating-linear-gradient(180deg,var(--gold) 0 6px,#e3c37e 6px 12px)}
   .tassel-head{width:26px; height:26px; margin:-2px auto 0; border-radius:50%;
@@ -139,7 +149,8 @@
   .tassel-skirt{width:38px; height:58px; margin:1px auto 0;
     background:repeating-linear-gradient(90deg,#c99a45 0 3px,#e9cf92 3px 6px);
     clip-path:polygon(28% 0,72% 0,100% 100%,0 100%); border-radius:0 0 14px 14px}
-  .tassel-stage.revealed #tassel{opacity:0; pointer-events:none; transition:opacity .4s}
+  .tassel-stage.revealed #tassel{opacity:0; pointer-events:none;
+    transform:translate3d(-50%,64px,0)}
   .pull-hint{margin:18px 0 0; color:var(--ink-soft); font-size:.92rem; transition:opacity .35s ease}
   .countdown{display:flex; justify-content:center; gap:10px; margin-top:24px; flex-wrap:wrap}
   .cd-cell{min-width:72px; background:linear-gradient(180deg,#fff,#fdf1e9); border:1px solid rgba(184,134,47,.45);
@@ -235,7 +246,7 @@
   footer p{color:var(--ink-soft); margin:8px 0 0; letter-spacing:.14em; text-transform:uppercase; font-size:.72rem}
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important;
-      transition-duration:.01ms !important; scroll-behavior:auto !important}
+      transition-duration:.01ms !important; transition-delay:0ms !important; scroll-behavior:auto !important}
     .petal{display:none}
   }
 </style>
@@ -292,8 +303,8 @@
   <!-- ================= SAVE THE DATE ================= -->
   <section aria-label="Save the date">
     <p class="eyebrow reveal">Save the Date</p>
-    <h2 class="reveal">Pull the tassel,<br>reveal the day</h2>
-    <p class="lede reveal">Drag the gold tassel downward — or tap it — to lift the veil.</p>
+    <h2 class="reveal">Tap the tassel,<br>reveal the day</h2>
+    <p class="lede reveal">One tap on the gold tassel lifts the veil.</p>
 
     <div class="tassel-stage reveal" id="tasselStage">
       <div class="curtain">
@@ -304,11 +315,11 @@
         <div class="veil" id="veil">
           <div>
             <p>A date is hidden here…</p>
-            <small>Pull the tassel down</small>
+            <small>Tap the tassel</small>
           </div>
         </div>
-        <button id="tassel" type="button" aria-label="Pull the gold tassel down to reveal the wedding date">
-          <span class="tassel-cord"></span><span class="tassel-head"></span><span class="tassel-skirt"></span>
+        <button id="tassel" type="button" aria-label="Tap the gold tassel to reveal the wedding date">
+          <span class="tassel-inner"><span class="tassel-cord"></span><span class="tassel-head"></span><span class="tassel-skirt"></span></span>
         </button>
       </div>
       <p class="pull-hint" id="pullHint">The countdown is already running:</p>
@@ -500,107 +511,38 @@ var CONFIG = {
   }, { threshold: .12 }) : null;
   $$(".reveal").forEach(function(el){ if (io) io.observe(el); else el.classList.add("in"); });
 
-  /* ---- tassel drag ----
-     The veil follows the finger through a damped (lerped) rAF loop so it
-     glides instead of jittering 1:1, the date underneath eases in as the
-     veil lifts, and on release the remaining travel animates with an
-     ease-out whose duration matches how far is left — no sudden stall. */
+  /* ---- date reveal ----
+     One tap (or a short downward pull) plays a single slow ease-out:
+     the veil glides up, the tassel dips and fades, and the date eases
+     in underneath. Nothing tracks the finger, so there is no lag, no
+     fighting the scroll, and nothing to snap back. Transform/opacity
+     only, driven by CSS transitions — smooth on mid-range phones. */
   var stage = $("#tasselStage"), tassel = $("#tassel"), veil = $("#veil");
-  var dateInner = $(".curtain-inner"), veilText = veil.firstElementChild;
   var pullHint = $("#pullHint");
-  var MAX_PULL = 190, REVEAL_AT = 128, EASE = "cubic-bezier(.22,.9,.32,1)";
-  var dragging = false, startY = 0, pull = 0, shownPull = 0, revealed = false;
-  var rafId = null, lastY = 0, lastT = 0, velocity = 0;
+  var revealed = false, pressY = null;
 
-  function applyPull(p){
-    var progress = p / MAX_PULL;
-    veil.style.transform = "translateY(" + (-progress * 102) + "%)";
-    tassel.style.transform = "translateX(-50%) translateY(" + p + "px)";
-    dateInner.style.opacity = (0.55 + 0.45 * progress).toFixed(3);
-    dateInner.style.transform = "translateY(" + (14 * (1 - progress)).toFixed(2) +
-      "px) scale(" + (0.97 + 0.03 * progress).toFixed(4) + ")";
-    veilText.style.opacity = Math.max(0, 1 - progress * 1.5).toFixed(3);
-  }
-  function setTransitions(dur){
-    veil.style.transition = "transform " + dur + "s " + EASE;
-    dateInner.style.transition = "opacity " + dur + "s " + EASE +
-      ", transform " + dur + "s " + EASE;
-    veilText.style.transition = "opacity " + Math.min(dur, 0.6) + "s ease";
-  }
   function revealDate(){
-    if (revealed) return; revealed = true; dragging = false;
-    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-    /* duration scales with the distance still to travel, so a deep pull
-       finishes briskly and a tap gets the full gentle lift */
-    var remaining = 1 - shownPull / MAX_PULL;
-    var dur = reduced ? 0 : Math.max(0.7, Math.min(1.5, 0.65 + remaining * 0.95));
-    setTransitions(dur);
-    veil.style.transform = "translateY(-102%)";
-    dateInner.style.opacity = "1";
-    dateInner.style.transform = "translateY(0) scale(1)";
-    veilText.style.opacity = "0";
-    /* tassel keeps drifting down and fades, instead of snapping back up */
-    tassel.style.transition = "transform " + dur + "s " + EASE + ", opacity .55s ease .1s";
-    tassel.style.transform = "translateX(-50%) translateY(" + (shownPull + 72) + "px)";
-    tassel.style.opacity = "0";
+    if (revealed) return; revealed = true;
     stage.classList.add("revealed");
+    tassel.setAttribute("aria-hidden", "true");
+    tassel.tabIndex = -1;
     var msg = "Tuesday, 19 January 2027 — we can't wait to celebrate with you.";
     if (reduced) { pullHint.textContent = msg; }
     else {
       pullHint.style.opacity = "0";
-      setTimeout(function(){ pullHint.textContent = msg; pullHint.style.opacity = "1"; }, 300);
+      setTimeout(function(){ pullHint.textContent = msg; pullHint.style.opacity = "1"; }, 800);
     }
   }
-  function snapBack(){
-    var dur = reduced ? 0 : 0.75;
-    setTransitions(dur);
-    tassel.style.transition = "transform " + dur + "s " + EASE;
-    pull = 0; shownPull = 0;
-    applyPull(0);   /* veil, tassel and date all settle together */
-  }
-  function follow(){
-    rafId = null;
-    if (revealed) return;
-    shownPull += (pull - shownPull) * 0.22;
-    if (Math.abs(pull - shownPull) < 0.15) shownPull = pull;
-    applyPull(shownPull);
-    if (shownPull >= REVEAL_AT) { revealDate(); return; }
-    if (dragging || shownPull !== pull) rafId = requestAnimationFrame(follow);
-  }
-  tassel.addEventListener("pointerdown", function(e){
-    if (revealed) return;
-    dragging = true; pull = shownPull; startY = e.clientY - shownPull;
-    velocity = 0; lastY = e.clientY; lastT = performance.now();
-    tassel.setPointerCapture(e.pointerId);
-    veil.style.transition = "none"; tassel.style.transition = "none";
-    dateInner.style.transition = "none"; veilText.style.transition = "none";
-  });
+  /* tap anywhere on the veil, or on the tassel itself */
+  veil.addEventListener("click", revealDate);
+  tassel.addEventListener("click", revealDate);
+  /* a short pull on the tassel triggers it too, mid-gesture */
+  tassel.addEventListener("pointerdown", function(e){ pressY = e.clientY; });
   tassel.addEventListener("pointermove", function(e){
-    if (!dragging || revealed) return;
-    var now = performance.now(), dt = now - lastT;
-    if (dt > 0) {
-      velocity = velocity * 0.7 + ((e.clientY - lastY) / dt) * 0.3;
-      lastY = e.clientY; lastT = now;
-    }
-    pull = Math.max(0, Math.min(MAX_PULL, e.clientY - startY));
-    if (reduced) {
-      shownPull = pull; applyPull(shownPull);
-      if (shownPull >= REVEAL_AT) revealDate();
-    } else if (rafId === null) {
-      rafId = requestAnimationFrame(follow);
-    }
+    if (pressY !== null && e.clientY - pressY > 24) { pressY = null; revealDate(); }
   });
-  function endDrag(){
-    if (!dragging || revealed) return; dragging = false;
-    var flick = pull > 64 && velocity > 0.45;   /* a quick downward flick opens it */
-    if (pull < 24 || flick || pull >= REVEAL_AT) { revealDate(); return; }  /* tap too */
-    snapBack();
-  }
-  tassel.addEventListener("pointerup", endDrag);
-  tassel.addEventListener("pointercancel", endDrag);
-  tassel.addEventListener("keydown", function(e){
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revealDate(); }
-  });
+  tassel.addEventListener("pointerup", function(){ pressY = null; });
+  tassel.addEventListener("pointercancel", function(){ pressY = null; });
 
   /* ---- countdown ---- */
   var target = new Date(CONFIG.weddingDateISO).getTime();
