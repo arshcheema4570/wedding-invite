@@ -436,7 +436,7 @@ var CONFIG = {
       mapsQuery:"Village Kalakh, Ludhiana, Punjab" },
     { name:"Sheedan Wala Gurdwara — Anand Karaj",
       detail:"Village Kalakh, Dist. Ludhiana<br>Tuesday, 19 January 2027 · 11:00 AM onwards",
-      mapsQuery:"Sheedan Wala Gurdwara, Village Kalakh, Ludhiana, Punjab" },
+      mapsUrl:"https://maps.app.goo.gl/jsCqFs6sYxyTgfi29?g_st=ic" },
     { name:"California Gardens — Viah Celebrations",
       detail:"Ludhiana–Malerkotla Road, near Dehlon<br>Tuesday, 19 January 2027 · after the Anand Karaj",
       mapsQuery:"California Gardens, Ludhiana Malerkotla Road, near Dehlon, Punjab" }
@@ -608,8 +608,8 @@ var CONFIG = {
   CONFIG.venues.forEach(function(v){
     var loc = document.createElement("div");
     loc.className = "loc-card";
-    var mapsUrl = "https://www.google.com/maps/search/?api=1&query=" +
-      encodeURIComponent(v.mapsQuery);
+    var mapsUrl = v.mapsUrl || ("https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(v.mapsQuery));
     loc.innerHTML = "<h3>" + v.name + "</h3><p>" + v.detail + "</p>" +
       '<a class="btn" target="_blank" rel="noopener" href="' + mapsUrl + '">Get Directions</a>';
     locGrid.appendChild(loc);
